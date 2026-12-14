@@ -1,0 +1,8 @@
+sim/build*/
+sim/logs/
+sim/coverage_annotated/
+sim/*.vvp
+sim/*.log
+obj_dir/
+*.vcd
+*.dat
