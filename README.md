@@ -35,7 +35,7 @@ fifo_uvm_lab/
 └── sim/                           # Makefile & danh sách file biên dịch
 ```
 
-## Mời bạn xem chi tiết thêm
+##  xem chi tiết thêm
 
 1. [Đặc tả thiết kế](docs/01_fifo_spec.md) — tham số, cổng, bảng hoạt động `F-01`…`F-11`, waveform
 2. [Thiết kế vi kiến trúc](docs/02_fifo_microarch.md) — sơ đồ khối và lý do chọn thiết kế
