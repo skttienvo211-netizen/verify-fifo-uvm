@@ -45,7 +45,6 @@ Yêu cầu: **Verilator 5.x**, **Accellera UVM 2020.3.x** (`UVM_HOME` trỏ tớ
 export UVM_HOME=/path/to/uvm-2020.3.2/src
 cd sim
 make lint                        # Kiểm tra lint RTL với Verilator -Wall (0 warning)
-make rtl_check                   # Test nhanh RTL không dùng UVM (iverilog)
 make sim TEST=fifo_smoke_test    # Chạy một bài test UVM
 make regress                     # Chạy toàn bộ directed tests + 8 seed random
 make coverage                    # Gộp coverage và annotate riêng RTL
