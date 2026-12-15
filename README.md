@@ -1,6 +1,6 @@
 # FIFO Đồng Bộ (8-bit × 4) — Thiết Kế RTL & Xác Minh Bằng UVM
 
-
+Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sync.sv)) và môi trường xác minh SystemVerilog/UVM có cấu trúc module hóa theo từng thành phần (`dv/`), chạy trên **Verilator 5.052 + Accellera UVM 1800.2-2020.3.2**.
 
 ## Tóm tắt thiết kế
 
@@ -12,14 +12,14 @@
 
 ## Kiến trúc Testbench
 
-![Kiến trúc Testbench UVM](docs/images/uvm_architecture.png)
+![Kiến trúc Testbench UVM](docs/image/uvm_architecture.png)
 
 ## Cấu trúc thư mục
 
 ```text
 fifo_uvm_lab/
 ├── README.md
-├── docs/                          # Đặc tả, vi kiến trúc, kế hoạch, báo cáo & ảnh kết quả
+├── docs/                          # Tài liệu PDF (đặc tả & thiết kế RTL), kế hoạch & báo cáo xác minh
 ├── rtl/
 │   └── fifo_sync.sv               # Mã nguồn RTL FIFO đồng bộ
 ├── dv/
@@ -35,12 +35,11 @@ fifo_uvm_lab/
 └── sim/                           # Makefile & danh sách file biên dịch
 ```
 
-##  xem chi tiết thêm
+## Tài liệu
 
-1. [Đặc tả thiết kế](docs/01_fifo_spec.md) — tham số, cổng, bảng hoạt động `F-01`…`F-11`, waveform
-2. [Thiết kế vi kiến trúc](docs/02_fifo_microarch.md) — sơ đồ khối và lý do chọn thiết kế
-3. [Kế hoạch xác minh](docs/03_verification_plan.md) — kiến trúc UVM, test list, bảng truy vết, coverage & SVA
-4. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chụp log terminal, kết quả regression, độ phủ RTL và mutation
+1. [Giới thiệu FIFO, Đặc tả & Thiết kế RTL (PDF)](docs/FIFO_Verification_Report.pdf) — giải thích FIFO trực quan, vi kiến trúc `fifo_sync`, bảng quy tắc `F-01`…`F-11` và tổng hợp kết quả
+2. [Kế hoạch xác minh](docs/03_verification_plan.md) — kiến trúc UVM, test list, bảng truy vết, coverage & SVA
+3. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chụp log terminal, kết quả regression, độ phủ RTL và mutation
 
 ## Cách chạy
 
@@ -71,7 +70,7 @@ make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
 
 **Waveform mô phỏng thực tế trên GTKWave** *(xem ảnh chạy terminal chi tiết trong [docs/04_verification_report.md](docs/04_verification_report.md))*
 
-![Waveform GTKWave](docs/images/waveform.jpg)
+![Waveform GTKWave](docs/image/waveform.jpg)
 
 ## Giới hạn
 
