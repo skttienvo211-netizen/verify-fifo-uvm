@@ -4,24 +4,7 @@ Phạm vi: xác minh `fifo_sync` (`DATA_W=8`, `DEPTH=4`, `AF_THRESH=3`, `AE_THRE
 
 ## 1. Kiến trúc testbench
 
-```mermaid
-flowchart LR
-  subgraph TEST["fifo_*_test (extends fifo_base_test)"]
-    SEQ["sequences (seq_lib)"]
-    subgraph ENV["fifo_env"]
-      subgraph AGT["fifo_agent"]
-        SQR[fifo_sequencer] --> DRV[fifo_driver]
-        MON[fifo_monitor]
-      end
-      MON -- "analysis port" --> SB["fifo_scoreboard + fifo_ref_model"]
-      MON -- "analysis port" --> COV["fifo_coverage (uvm_subscriber)"]
-    end
-    SEQ --> SQR
-  end
-  DRV --> IF["fifo_if"] --> DUT["fifo_sync (RTL)"]
-  DUT --> IF --> MON
-  SVA["fifo_sva (port-level)"] -.-> DUT
-```
+![Kiến trúc Testbench UVM](images/uvm_architecture.png)
 
 - **Quy ước thời gian:** `fifo_driver` đặt lệnh ở **sườn xuống** (lệnh reset kéo `rst_n = 0` sau sườn xuống 1 ns), `fifo_monitor` lấy yêu cầu + cờ `pre` ở **sườn lên** và output `post` ở **sườn xuống kế tiếp** để tránh race.
 - **Reference model (`fifo_ref_model`):** hàng đợi độc lập theo spec, không dùng cờ của DUT để dự đoán hành vi; `fifo_scoreboard` đối chiếu toàn bộ 8 đầu ra mỗi chu kỳ.

@@ -12,6 +12,8 @@ Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sy
 
 ## Cấu trúc thư mục
 
+![Kiến trúc Testbench UVM](docs/images/uvm_architecture.png)
+
 ```text
 fifo_uvm_lab/
 ├── README.md
