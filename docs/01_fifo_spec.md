@@ -67,29 +67,4 @@ read_accepted  = rd_en && !empty
 
 ![Waveform GTKWave](images/waveform.jpg)
 
-<details>
-<summary>Bảng trace 19 chu kỳ từ kịch bản directed (<code>tb_fifo_sync_basic.sv +TRACE</code>, chuỗi dữ liệu <code>11..14, EE, EF</code>)</summary>
 
-Giá trị output ghi nhận **ngay sau** sườn lên của mỗi chu kỳ (`DEPTH=4`, `AF_THRESH=3`, `AE_THRESH=1`; đây là kịch bản directed riêng, không phải đoạn sóng ở ảnh `fifo_rand_test` phía trên):
-
-| Chu kỳ | wr | rd | wdata | rdata | level | full | empty | af | ae | ovf | unf | Ghi chú |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 1 | 1 | 0 | 11 | 00 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | F-02 |
-| 2 | 1 | 0 | 12 | 00 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | |
-| 3 | 1 | 0 | 13 | 00 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | `almost_full` |
-| 4 | 1 | 0 | 14 | 00 | 4 | 1 | 0 | 1 | 0 | 0 | 0 | `full` |
-| 5 | 1 | 0 | EE | 00 | 4 | 1 | 0 | 1 | 0 | **1** | 0 | F-03: `EE` bị bỏ |
-| 6 | 1 | 0 | EF | 00 | 4 | 1 | 0 | 1 | 0 | **1** | 0 | cờ lên mỗi chu kỳ bị từ chối |
-| 7 | 0 | 1 | – | **11** | 3 | 0 | 0 | 1 | 0 | 0 | 0 | F-04, trả `11` |
-| 8 | 0 | 1 | – | 12 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | |
-| 9 | 0 | 1 | – | 13 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | |
-| 10 | 0 | 1 | – | 14 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | `empty` |
-| 11 | 0 | 1 | – | 14 | 0 | 0 | 1 | 0 | 1 | 0 | **1** | F-05: `rdata` giữ `14` |
-| 12 | 0 | 0 | – | 14 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | F-01 |
-| 13 | 1 | 1 | A5 | 14 | 1 | 0 | 0 | 0 | 1 | 0 | **1** | F-07: rỗng → chỉ ghi |
-| 14 | 1 | 1 | 3C | **A5** | 1 | 0 | 0 | 0 | 1 | 0 | 0 | F-06: đọc `A5`, ghi `3C` |
-| 15 | 1 | 1 | C3 | **3C** | 1 | 0 | 0 | 0 | 1 | 0 | 0 | F-06 |
-| 16–18 | 1 | 0 | 50..52 | 3C | 2→4 | 0→1 | 0 | 0→1 | 0 | 0 | 0 | nạp đầy (còn `C3` ở đầu) |
-| 19 | 1 | 1 | 99 | **C3** | 3 | 0 | 0 | 1 | 0 | **1** | 0 | F-08: đầy → chỉ đọc, `99` bị bỏ |
-
-</details>
