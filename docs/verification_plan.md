@@ -1,4 +1,4 @@
-# 03 — Kế hoạch xác minh (Verification Plan)
+#  Kế hoạch xác minh (Verification Plan)
 
 Phạm vi: xác minh `fifo_sync` (`DATA_W=8`, `DEPTH=4`, `AF_THRESH=3`, `AE_THRESH=1`) theo [`FIFO_Verification_Report.pdf`](FIFO_Verification_Report.pdf).
 
