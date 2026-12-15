@@ -1,117 +1,89 @@
-# Xác minh FIFO đồng bộ 8-bit × 4 bằng UVM
-Tác giả : Võ Minh Tiến 
-## Tổng quan dự án
+# FIFO Đồng Bộ (8-bit × 4) — Thiết Kế RTL & Xác Minh Bằng UVM
 
-FIFO (First-In, First-Out) là bộ đệm phần cứng lưu dữ liệu theo thứ tự đến trước, đọc ra trước. FIFO đồng bộ thường được dùng để đệm dữ liệu dạng burst và tách nhịp truyền giữa các khối cùng miền clock, chẳng hạn giữa hai stage của datapath hoặc giữa producer và consumer có tốc độ xử lý tức thời khác nhau.
+Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sync.sv)) và môi trường xác minh SystemVerilog/UVM phân lớp (`dv/`), chạy trên **Verilator 5.052 + Accellera UVM 1800.2-2020.3.2**.
 
-Dự án này xác minh một FIFO đồng bộ có độ rộng dữ liệu 8 bit và sức chứa 4 phần tử. Repository gồm RTL DUT và testbench SystemVerilog/UVM với test định hướng, dữ liệu ngẫu nhiên có ràng buộc, scoreboard dùng reference model độc lập, assertion và coverage.
+## Tóm tắt thiết kế
 
-> **Công cụ:** Verilator 5.052, Accellera UVM 2020.3.2, Ubuntu.
-> ## Đặc tả hoạt động của FIFO
+- **Tham số:** `DATA_W = 8`, `DEPTH = 4`, `AF_THRESH = DEPTH - 1`, `AE_THRESH = 1`.
+- **Clock & Reset:** một clock `clk` (lấy mẫu ở sườn lên), reset bất đồng bộ mức thấp `rst_n`.
+- **Quy tắc đọc/ghi:** dùng `full`/`empty` trước sườn clock (`wr_en && !full`, `rd_en && !empty`). Ngõ ra `rdata` đi qua thanh ghi (độ trễ đọc 1 chu kỳ, giữ giá trị cũ khi không đọc hợp lệ).
+- **Đọc + ghi đồng thời:** khi `empty` → chỉ ghi; khi `full` → chỉ đọc; ở mức trung gian → chấp nhận cả hai.
+- **Cờ trạng thái & lỗi:** `full`, `empty`, `almost_full`, `almost_empty`, `level`, cùng cờ xung 1 chu kỳ `overflow` / `underflow` không làm hỏng dữ liệu đang lưu.
 
-- Đọc và ghi được lấy mẫu tại cạnh lên của `clk`.
-- Reset bất đồng bộ, active-low (`rst_n`).
-- `rdata` là output đã đăng ký: cập nhật khi read được chấp nhận, ngoài ra giữ giá trị cũ.
-- `full` và `empty` trước cạnh lên quyết định request có được nhận hay không.
-- Khi empty và cùng bật đọc/ghi: chỉ write được nhận.
-- Khi full và cùng bật đọc/ghi: chỉ read được nhận.
-- Ở occupancy trung gian: read và write cùng được nhận.
-
-RTL có các tham số `DATA_W` và `DEPTH`; verification configuration của project kiểm tra cấu hình 8 bit × 4 phần tử.
-
-
-
-
-## Cấu trúc project
+## Cấu trúc thư mục
 
 ```text
-.
-├── rtl/
-│   └── fifo_sync.sv
-├── tb/
-│   ├── fifo_if.sv
-│   ├── fifo_uvm_pkg.sv
-│   └── tb_top.sv
-├── Makefile
+fifo_uvm_lab/
 ├── README.md
-├── README_EN.md
-├── VERIFICATION_REPORT.md
-└── VERIFICATION_REPORT_EN.md
+├── docs/                          # Đặc tả, vi kiến trúc, kế hoạch, báo cáo & ảnh kết quả
+├── rtl/
+│   └── fifo_sync.sv               # Mã nguồn RTL FIFO đồng bộ
+├── dv/
+│   ├── fifo_params_pkg.sv         # Tham số dùng chung cho DUT và testbench
+│   ├── if/fifo_if.sv              # Interface tín hiệu
+│   ├── agent/                     # seq_item, cfg, sequencer, driver, monitor, agent
+│   ├── env/                       # env_cfg, ref_model, scoreboard, coverage, env
+│   ├── seq_lib/                   # base, smoke, full_empty, simul_rw, reset, rand
+│   ├── tests/                     # base_test + 6 bài test
+│   ├── sva/fifo_sva.sv            # SVA assert & cover property ở cổng DUT
+│   ├── tb/tb_top.sv               # Top-level testbench
+│   └── rtl_check/                 # Testbench nhanh không dùng UVM (Icarus Verilog)
+└── sim/                           # Makefile & danh sách file biên dịch
 ```
 
-## Cài đặt và chạy trên Ubuntu
+## Tài liệu
 
-Cần Verilator 5.052, UVM 2020.3.2 và GCC/G++ 10 trở lên để hỗ trợ chế độ timing của flow này. Cài các gói build:
+1. [Đặc tả thiết kế](docs/01_fifo_spec.md) — tham số, cổng, bảng hoạt động `F-01`…`F-11`, waveform
+2. [Thiết kế vi kiến trúc](docs/02_fifo_microarch.md) — sơ đồ khối và lý do chọn thiết kế
+3. [Kế hoạch xác minh](docs/03_verification_plan.md) — kiến trúc UVM, test list, bảng truy vết, coverage & SVA
+4. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chạy thực tế, kết quả regression, độ phủ RTL và mutation
+
+## Cách chạy
+
+Yêu cầu: **Verilator 5.x**, **Accellera UVM 2020.3.x** (`UVM_HOME` trỏ tới thư mục `src/` chứa `uvm_pkg.sv`), `g++` và `make` (tùy chọn: `iverilog` cho `rtl_check`, `gtkwave` để xem sóng).
 
 ```bash
-sudo apt update
-sudo apt install -y git autoconf help2man perl python3 make g++ flex bison libfl-dev zlib1g-dev gtkwave
+export UVM_HOME=/path/to/uvm-2020.3.2/src
+cd sim
+make lint                        # Kiểm tra lint RTL với Verilator -Wall (0 warning)
+make rtl_check                   # Test nhanh RTL không dùng UVM (iverilog)
+make sim TEST=fifo_smoke_test    # Chạy một bài test UVM
+make regress                     # Chạy toàn bộ directed tests + 8 seed random
+make coverage                    # Gộp coverage và annotate riêng RTL
+make bug_hunt                    # Tiêm 5 lỗi vào RTL; testbench phải bắt được hết
+make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
 ```
 
-Build Verilator từ source Verilator tag `v5.052` nếu cần theo hướng dẫn chính thức của Verilator. Tải UVM 2020.3.2 từ [Accellera](https://www.accellera.org/downloads/standards/uvm), giải nén, rồi đặt `UVM_HOME` vào thư mục chứa `uvm_pkg.sv` và `uvm_macros.svh`:
+## Kết quả xác minh
 
-```bash
-export UVM_HOME="$HOME/tools/uvm-2020.3.2/src"
-test -f "$UVM_HOME/uvm_pkg.sv" && test -f "$UVM_HOME/uvm_macros.svh" && echo "UVM_HOME OK"
-```
+| Hạng mục | Kết quả |
+|---|---|
+| RTL Lint (`make lint`) | **0 warning / 0 error** |
+| UVM Regression (`make regress`) | **13 / 13 PASS** (`UVM_ERROR=0`, `UVM_FATAL=0`, `mismatches=0`) |
+| Functional Coverage (`make coverage`) | **100.0% (73 / 73 bins)** |
+| SVA Cover Properties (`fifo_sva`) | **4 / 4 (100.0%)** |
+| Độ phủ riêng RTL (`fifo_sync.sv`) | **0 dòng `%00` chưa phủ** (`--annotate-all --annotate-min 1`) |
+| Mutation Testing (`make bug_hunt`) | **5 / 5 lỗi bị bắt** (`missed mutations: 0`) |
 
-Tại thư mục gốc dự án:
+### Ảnh chạy thực tế
 
-```bash
-make clean
-make build
-make sim
-make coverage
-```
+**Waveform trên GTKWave:**
 
+![Waveform GTKWave](docs/images/waveform.jpg)
 
+**Kết quả `make regress` (13/13 PASS) & `make coverage` (100% covergroup, 4/4 SVA):**
 
+![UVM Regression](docs/images/make_regress.jpg)
 
-## Cách testbench hoạt động
+![Coverage Summary](docs/images/make_coverage.jpg)
 
-```text
-fifo_test → sequence → sequencer → driver → interface → DUT
-                                      DUT → interface → monitor → scoreboard
-```
+**Kết quả `make bug_hunt` (5/5 mutation bị bắt):**
 
-- Directed sequence lấp FIFO, thử ghi lúc full, rút dữ liệu, thử đọc lúc empty và thử đọc/ghi đồng thời ở full, empty và partial.
-- Random sequence sinh 200 request có ràng buộc rồi thêm một chu kỳ idle.
-- Driver đổi input ở cạnh xuống để ổn định trước cạnh lấy mẫu của DUT.
-- Monitor ghi request/status trước cạnh lên và output/status sau cạnh lên.
-- Scoreboard dùng queue độc lập để dự đoán thao tác được nhận, so sánh dữ liệu đọc và cờ `full`/`empty`.
-- Assertion trong DUT kiểm tra occupancy không vượt sức chứa.
-  
-## Kết quả từ log hiện có
+![Bug Hunt](docs/images/make_bug_hunt.jpg)
 
-| Chỉ số | Kết quả |
-|---|---:|
-| Giao dịch định hướng | 17 |
-| Giao dịch ngẫu nhiên có ràng buộc | 200 |
-| Lượt đọc được scoreboard kiểm tra | 87 / 87 |
-| UVM error / fatal | 0 / 0 |
-| UVM runtime warning | 2 (`NO_DPI_USED`, `NO_VISIT_CHECK`) |
-| Functional covergroup | 29 / 29 bins đã định nghĩa |
-| Toggle coverage | 172 / 172 toggle được báo cáo |
-| Line coverage tổng hợp | 26.5% (3,109 / 11,745 điểm instrumented; không riêng DUT) |
-| Verilator compile warnings | 311; build dùng `-Wno-fatal` |
+Chi tiết xem thêm tại [docs/04_verification_report.md](docs/04_verification_report.md).
 
+## Giới hạn
 
-
-## Giới hạn của phiên bản hiện tại
-
-- Chưa có seed tường minh trong log.
-- Chưa có line/branch/expression coverage được tách riêng cho RTL DUT.
-- Covergroup chưa đo trực tiếp reset scenarios, mẫu dữ liệu, `rdata` hold hoặc assertion coverage.
-- Build còn compile warnings; UVM runtime cũng có hai cảnh báo do cấu hình không dùng DPI.
-- Các kết quả hiện có thuộc Verilator 5.052 và UVM 2020.3.2.
-  
-## Xem [report xác minh](VERIFICATION_REPORT.md) để biết chi tiết log và giới hạn.
-## Tài liệu tham khảo
-
-- [Hướng dẫn cài Verilator](https://verilator.org/guide/latest/install.html)
-- [Runtime arguments của Verilator](https://verilator.org/guide/latest/exe_sim.html)
-- [Trạng thái và giới hạn hỗ trợ UVM của Verilator](https://github.com/verilator/verilator/issues/1538)
-- [Tải Accellera UVM](https://www.accellera.org/downloads/standards/uvm)
-- [Phân tích coverage của Verilator](https://verilator.org/guide/latest/simulating.html#coverage-analysis)
-
-
+- FIFO đồng bộ một clock, không dùng cho bài toán khác miền clock (CDC).
+- Biên dịch với `+define+UVM_NO_DPI` trên Verilator; chưa chạy chéo trên simulator thương mại (Questa/VCS/Xcelium).
