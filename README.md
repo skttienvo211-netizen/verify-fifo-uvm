@@ -35,11 +35,7 @@ fifo_uvm_lab/
 └── sim/                           # Makefile & danh sách file biên dịch
 ```
 
-## Tài liệu
 
-1. [Giới thiệu FIFO, Đặc tả & Thiết kế RTL (PDF)](docs/FIFO_Verification_Report.pdf) — giải thích FIFO trực quan, vi kiến trúc `fifo_sync`, bảng quy tắc `F-01`…`F-11` và tổng hợp kết quả
-2. [Kế hoạch xác minh](docs/03_verification_plan.md) — kiến trúc UVM, test list, bảng truy vết, coverage & SVA
-3. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chụp log terminal, kết quả regression, độ phủ RTL và mutation
 
 ## Cách chạy
 
