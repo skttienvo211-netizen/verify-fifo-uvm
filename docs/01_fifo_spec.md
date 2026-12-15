@@ -1,6 +1,5 @@
 # 01 — Đặc tả FIFO đồng bộ (`fifo_sync`)
 
-> Tài liệu tham chiếu chính về hành vi của [`rtl/fifo_sync.sv`](../rtl/fifo_sync.sv). Các mã yêu cầu `F-xx` được truy vết sang test và SVA trong [`03_verification_plan.md`](03_verification_plan.md).
 
 ## 1. Tổng quan
 
