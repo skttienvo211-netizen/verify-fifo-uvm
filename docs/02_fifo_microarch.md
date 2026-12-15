@@ -36,7 +36,7 @@ flowchart LR
 
 ## 2. Vì sao chọn thiết kế này
 
-- **Dùng bộ đếm `level` thay vì con trỏ thêm bit MSB:** hỗ trợ xuất trực tiếp `level`, `almost_full`, `almost_empty` mà không cần bộ trừ và hoạt động gọn với mọi giá trị `DEPTH` (kể cả không phải lũy thừa của 2).
+- **Dùng bộ đếm `level` thay vì con trỏ thêm bit MSB:** hỗ trợ xuất trực tiếp `level`, `almost_full`, `almost_empty` mà ko cần bộ trừ và hoạt động gọn với mọi giá trị `DEPTH` (kể cả không phải lũy thừa của 2).
 - **Thanh ghi ở ngõ ra `rdata`:** cắt đường tổ hợp từ mảng nhớ ra cổng ngoài để cải thiện timing (đánh đổi độ trễ đọc 1 chu kỳ) và tự động giữ nguyên giá trị cũ khi không có lệnh đọc hợp lệ.
 - **Kiểm tra `full`/`empty` trước sườn clock:** tránh tạo đường tổ hợp từ `rd_en` sang `full` (không đọc để mở chỗ ghi trong cùng một chu kỳ).
-- **Không reset mảng nhớ `mem`:** chỉ reset con trỏ và `level` về 0 là đủ vì dữ liệu cũ không thể đọc ra khi `empty = 1`, giúp tiết kiệm diện tích phần cứng.
+- **Không reset mảng nhớ `mem`:** chỉ reset con trỏ và `level` về 0 là đủ vì dữ liệu cũ không thể đọc ra khi `empty = 1`
