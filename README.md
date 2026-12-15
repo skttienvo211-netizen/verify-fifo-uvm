@@ -1,6 +1,6 @@
 # FIFO Đồng Bộ (8-bit × 4) — Thiết Kế RTL & Xác Minh Bằng UVM
 
-Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sync.sv)) và môi trường xác minh SystemVerilog/UVM có cấu trúc module hóa theo từng thành phần (`dv/`), chạy trên **Verilator 5.052 + Accellera UVM 1800.2-2020.3.2**.
+
 
 ## Tóm tắt thiết kế
 
