@@ -1,6 +1,6 @@
 # 04 — Báo cáo xác minh
 
-## 1. Môi trường & RTL Lint
+## 1.  RTL
 
 - **Simulator UVM:** Verilator 5.052 + Accellera UVM `1800.2-2020.3.2` (`UVM_NO_DPI`)
 - **Kiểm tra nhanh không UVM (`make rtl_check`):** Icarus Verilog 12.0 → **PASS** (2093 chu kỳ, 0 lỗi)
