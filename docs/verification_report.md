@@ -1,4 +1,4 @@
-# 04 — Báo cáo xác minh
+# Báo cáo xác minh
 
 ## 1.  RTL
 
