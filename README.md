@@ -1,6 +1,6 @@
 # FIFO Đồng Bộ (8-bit × 4) — Thiết Kế RTL & Xác Minh Bằng UVM
 
-Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sync.sv)) và môi trường xác minh SystemVerilog/UVM phân lớp (`dv/`), chạy trên **Verilator 5.052 + Accellera UVM 1800.2-2020.3.2**.
+Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sync.sv)) và môi trường xác minh SystemVerilog/UVM có cấu trúc module hóa theo từng thành phần (`dv/`), chạy trên **Verilator 5.052 + Accellera UVM 1800.2-2020.3.2**.
 
 ## Tóm tắt thiết kế
 
@@ -10,9 +10,11 @@ Thiết kế RTL FIFO đồng bộ một clock ([`rtl/fifo_sync.sv`](rtl/fifo_sy
 - **Đọc + ghi đồng thời:** khi `empty` → chỉ ghi; khi `full` → chỉ đọc; ở mức trung gian → chấp nhận cả hai.
 - **Cờ trạng thái & lỗi:** `full`, `empty`, `almost_full`, `almost_empty`, `level`, cùng cờ xung 1 chu kỳ `overflow` / `underflow` không làm hỏng dữ liệu đang lưu.
 
-## Cấu trúc thư mục
+## Kiến trúc Testbench
 
 ![Kiến trúc Testbench UVM](docs/images/uvm_architecture.png)
+
+## Cấu trúc thư mục
 
 ```text
 fifo_uvm_lab/
@@ -38,7 +40,7 @@ fifo_uvm_lab/
 1. [Đặc tả thiết kế](docs/01_fifo_spec.md) — tham số, cổng, bảng hoạt động `F-01`…`F-11`, waveform
 2. [Thiết kế vi kiến trúc](docs/02_fifo_microarch.md) — sơ đồ khối và lý do chọn thiết kế
 3. [Kế hoạch xác minh](docs/03_verification_plan.md) — kiến trúc UVM, test list, bảng truy vết, coverage & SVA
-4. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chạy thực tế, kết quả regression, độ phủ RTL và mutation
+4. [Báo cáo xác minh](docs/04_verification_report.md) — ảnh chụp log terminal, kết quả regression, độ phủ RTL và mutation
 
 ## Cách chạy
 
@@ -52,7 +54,7 @@ make rtl_check                   # Test nhanh RTL không dùng UVM (iverilog)
 make sim TEST=fifo_smoke_test    # Chạy một bài test UVM
 make regress                     # Chạy toàn bộ directed tests + 8 seed random
 make coverage                    # Gộp coverage và annotate riêng RTL
-make bug_hunt                    # Tiêm 5 lỗi vào RTL; testbench phải bắt được hết
+make bug_hunt                    # Chèn 5 lỗi mẫu vào RTL để thử khả năng phát hiện của testbench
 make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
 ```
 
@@ -67,23 +69,9 @@ make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
 | Độ phủ riêng RTL (`fifo_sync.sv`) | **0 dòng `%00` chưa phủ** (`--annotate-all --annotate-min 1`) |
 | Mutation Testing (`make bug_hunt`) | **5 / 5 lỗi bị bắt** (`missed mutations: 0`) |
 
-### Ảnh chạy thực tế
-
-**Waveform trên GTKWave:**
+**Waveform mô phỏng thực tế trên GTKWave** *(xem ảnh chạy terminal chi tiết trong [docs/04_verification_report.md](docs/04_verification_report.md))*
 
 ![Waveform GTKWave](docs/images/waveform.jpg)
-
-**Kết quả `make regress` (13/13 PASS) & `make coverage` (100% covergroup, 4/4 SVA):**
-
-![UVM Regression](docs/images/make_regress.jpg)
-
-![Coverage Summary](docs/images/make_coverage.jpg)
-
-**Kết quả `make bug_hunt` (5/5 mutation bị bắt):**
-
-![Bug Hunt](docs/images/make_bug_hunt.jpg)
-
-Chi tiết xem thêm tại [docs/04_verification_report.md](docs/04_verification_report.md).
 
 ## Giới hạn
 

@@ -3,7 +3,7 @@
 ## 1. Môi trường & RTL Lint
 
 - **Simulator UVM:** Verilator 5.052 + Accellera UVM `1800.2-2020.3.2` (`UVM_NO_DPI`)
-- **Sanity check không UVM:** `make rtl_check` (Icarus Verilog 12.0) → **PASS** (2093 chu kỳ, 0 lỗi)
+- **Kiểm tra nhanh không UVM (`make rtl_check`):** Icarus Verilog 12.0 → **PASS** (2093 chu kỳ, 0 lỗi)
 - **RTL Lint (`make lint`):** `verilator --lint-only -Wall` → **0 warning / 0 error**
 
 ![make lint](images/make_lint.jpg)
@@ -36,7 +36,7 @@ Toàn bộ **13/13** lần chạy đều **PASS**, `UVM_ERROR = 0`, `UVM_FATAL =
 
 ## 4. Mutation Testing (`make bug_hunt`)
 
-Cả **5/5** lỗi cố ý tiêm vào RTL đều bị phát hiện (`missed mutations: 0`):
+Cả **5/5** lỗi mẫu chèn vào RTL đều bị phát hiện (`missed mutations: 0`):
 
 | Mutation | Bị bắt bởi Scoreboard | Bị bắt bởi SVA (dừng mô phỏng) |
 |---|---|---|
@@ -47,12 +47,3 @@ Cả **5/5** lỗi cố ý tiêm vào RTL đều bị phát hiện (`missed muta
 | `FIFO_BUG_RDATA_NOT_HELD` | `[FIFO_RDATA]` | `sva.a_rdata_hold` @ 45 ns |
 
 ![make bug_hunt](images/make_bug_hunt.jpg)
-
-## 5. Waveform (`make waves`)
-
-![Waveform GTKWave](images/waveform.jpg)
-
-## 6. Hạn chế
-
-- Verilator chạy với `+define+UVM_NO_DPI` nên còn 2 UVM runtime warning (`NO_DPI_USED`, `NO_VISIT_CHECK`).
-- Chưa chạy kiểm tra chéo trên simulator thương mại (Questa, VCS hoặc Xcelium).

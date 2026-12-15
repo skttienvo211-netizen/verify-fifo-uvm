@@ -36,9 +36,7 @@ flowchart LR
 
 ## 2. Vì sao chọn thiết kế này
 
-Mình dùng thanh ghi đếm `level` thay vì con trỏ mở rộng thêm 1 bit MSB vì spec cần xuất trực tiếp `level` và các cờ ngưỡng `almost_full`/`almost_empty`, đồng thời giữ được thiết kế gọn với cả những `DEPTH` không phải lũy thừa của 2. Đầu ra `rdata` được đặt qua flip-flop và giữ nguyên khi không đọc để cắt đường tổ hợp từ mảng nhớ ra cổng ngoài, giúp cải thiện timing dù phải đánh đổi độ trễ đọc 1 chu kỳ. Quyết định chấp nhận đọc/ghi dùng giá trị `full`/`empty` trước sườn clock nhằm tránh tạo vòng tổ hợp từ `rd_en` sang `full`, còn mảng nhớ `mem` được tách khỏi khối reset để tiết kiệm diện tích phần cứng vì dữ liệu cũ hoàn toàn không thể đọc ra khi `empty = 1`.
-
-## 3. Kiểm tra tĩnh & Sanity check
-
-- **Lint (`make lint`):** `verilator --lint-only -Wall` đạt 0 warning / 0 error.
-- **Sanity check (`make rtl_check`):** [`dv/rtl_check/tb_fifo_sync_basic.sv`](../dv/rtl_check/tb_fifo_sync_basic.sv) kiểm tra nhanh RTL không cần UVM trên Icarus Verilog (2093 chu kỳ, 0 lỗi).
+- **Dùng bộ đếm `level` thay vì con trỏ thêm bit MSB:** hỗ trợ xuất trực tiếp `level`, `almost_full`, `almost_empty` mà không cần bộ trừ và hoạt động gọn với mọi giá trị `DEPTH` (kể cả không phải lũy thừa của 2).
+- **Thanh ghi ở ngõ ra `rdata`:** cắt đường tổ hợp từ mảng nhớ ra cổng ngoài để cải thiện timing (đánh đổi độ trễ đọc 1 chu kỳ) và tự động giữ nguyên giá trị cũ khi không có lệnh đọc hợp lệ.
+- **Kiểm tra `full`/`empty` trước sườn clock:** tránh tạo đường tổ hợp từ `rd_en` sang `full` (không đọc để mở chỗ ghi trong cùng một chu kỳ).
+- **Không reset mảng nhớ `mem`:** chỉ reset con trỏ và `level` về 0 là đủ vì dữ liệu cũ không thể đọc ra khi `empty = 1`, giúp tiết kiệm diện tích phần cứng.

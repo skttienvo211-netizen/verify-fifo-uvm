@@ -64,11 +64,14 @@ read_accepted  = rd_en && !empty
 
 ## 5. Waveform & ví dụ theo chu kỳ
 
-Ảnh sóng thực tế từ mô phỏng Verilator mở bằng GTKWave (thấy rõ reset ban đầu, `underflow` khi đọc lúc `empty`, đọc/ghi theo thứ tự FIFO, `full` và `overflow` khi ghi lúc đầy):
+Ảnh sóng dưới đây trích từ bài test ngẫu nhiên `fifo_rand_test` trên GTKWave (minh họa trực quan pha reset, `underflow` khi đọc lúc `empty`, `full`, `overflow` khi ghi lúc đầy, đọc/ghi đồng thời và quay vòng con trỏ):
 
 ![Waveform GTKWave](images/waveform.jpg)
 
-Bảng dưới ghi lại giá trị output **ngay sau** sườn lên của mỗi chu kỳ (`DEPTH=4`, `AF_THRESH=3`, `AE_THRESH=1`):
+<details>
+<summary>Bảng trace 19 chu kỳ từ kịch bản directed (<code>tb_fifo_sync_basic.sv +TRACE</code>, chuỗi dữ liệu <code>11..14, EE, EF</code>)</summary>
+
+Giá trị output ghi nhận **ngay sau** sườn lên của mỗi chu kỳ (`DEPTH=4`, `AF_THRESH=3`, `AE_THRESH=1`; đây là kịch bản directed riêng, không phải đoạn sóng ở ảnh `fifo_rand_test` phía trên):
 
 | Chu kỳ | wr | rd | wdata | rdata | level | full | empty | af | ae | ovf | unf | Ghi chú |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
@@ -89,3 +92,5 @@ Bảng dưới ghi lại giá trị output **ngay sau** sườn lên của mỗi
 | 15 | 1 | 1 | C3 | **3C** | 1 | 0 | 0 | 0 | 1 | 0 | 0 | F-06 |
 | 16–18 | 1 | 0 | 50..52 | 3C | 2→4 | 0→1 | 0 | 0→1 | 0 | 0 | 0 | nạp đầy (còn `C3` ở đầu) |
 | 19 | 1 | 1 | 99 | **C3** | 3 | 0 | 0 | 1 | 0 | **1** | 0 | F-08: đầy → chỉ đọc, `99` bị bỏ |
+
+</details>
