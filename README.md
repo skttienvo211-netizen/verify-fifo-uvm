@@ -64,7 +64,7 @@ make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
 | Độ phủ riêng RTL (`fifo_sync.sv`) | **0 dòng `%00` chưa phủ** (`--annotate-all --annotate-min 1`) |
 | Mutation Testing (`make bug_hunt`) | **5 / 5 lỗi bị bắt** (`missed mutations: 0`) |
 
-**Waveform mô phỏng thực tế trên GTKWave** *(xem ảnh chạy terminal chi tiết trong [docs/04_verification_report.md](docs/04_verification_report.md))*
+**Waveform mô phỏng thực tế trên GTKWave** 
 
 ![Waveform GTKWave](docs/image/waveform.jpg)
 
