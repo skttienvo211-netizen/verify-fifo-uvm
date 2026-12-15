@@ -1,4 +1,4 @@
-# 01 — Đặc tả FIFO đồng bộ (`fifo_sync`)
+# 01 — Spec FIFO đồng bộ (`fifo_sync`)
 
 
 ## 1. Tổng quan
