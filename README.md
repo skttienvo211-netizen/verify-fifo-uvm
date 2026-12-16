@@ -37,19 +37,21 @@ fifo_uvm_lab/
 
 
 
-## Cách chạy
+## Cách chạy 
 
-Yêu cầu: **Verilator 5.x**, **Accellera UVM 2020.3.x** (`UVM_HOME` trỏ tới thư mục `src/` chứa `uvm_pkg.sv`), `g++` và `make`
+Yêu cầu (Ubuntu/Linux): Verilator >= 5.02x (đã kiểm chứng trên 5.052), Accellera UVM 1800.2-2020.3.2 (UVM_HOME trỏ tới thư mục src/ chứa uvm_pkg.sv), g++, make (tùy chọn: gtkwave để xem sóng).
 
 ```bash
-export UVM_HOME=/path/to/uvm-2020.3.2/src
-cd sim
-make lint                        # Kiểm tra lint RTL với Verilator -Wall (0 warning)
-make sim TEST=fifo_smoke_test    # Chạy một bài test UVM
-make regress                     # Chạy toàn bộ directed tests + 8 seed random
-make coverage                    # Gộp coverage và annotate riêng RTL
-make bug_hunt                    # Chèn 5 lỗi mẫu vào RTL để thử khả năng phát hiện của testbench
-make waves TEST=fifo_smoke_test  # Xuất fifo.vcd để mở bằng GTKWave
+cd fifo_uvm_lab/sim
+export UVM_HOME=/duong/dan/toi/uvm-2020.3.2/src   # Thay bang duong dan that tren may ban
+
+make lint                        # Kiem tra lint RTL voi Verilator -Wall (0 warning)
+make sim TEST=fifo_smoke_test    # Chay mot bai test UVM (tuy chon)
+make regress                     # Chay toan bo directed tests + 8 seed random
+make coverage                    # Gop coverage va annotate rieng RTL
+make bug_hunt                    # Chen 5 loi mau vao RTL de thu kha nang phat hien
+make waves TEST=fifo_smoke_test  # Xuat ../fifo.vcd -> xem mô phỏng bằng cách : gtkwave ../fifo.vcd
+make clean                       # Dọn cac file build, log va waveform tam
 ```
 
 ## Kết quả xác minh
