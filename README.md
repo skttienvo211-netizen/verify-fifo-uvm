@@ -39,7 +39,7 @@ fifo_uvm_lab/
 
 ## Cách chạy
 
-Yêu cầu: **Verilator 5.x**, **Accellera UVM 2020.3.x** (`UVM_HOME` trỏ tới thư mục `src/` chứa `uvm_pkg.sv`), `g++` và `make` (tùy chọn: `iverilog` cho `rtl_check`, `gtkwave` để xem sóng).
+Yêu cầu: **Verilator 5.x**, **Accellera UVM 2020.3.x** (`UVM_HOME` trỏ tới thư mục `src/` chứa `uvm_pkg.sv`), `g++` và `make`
 
 ```bash
 export UVM_HOME=/path/to/uvm-2020.3.2/src
